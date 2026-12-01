@@ -11,7 +11,7 @@ import {
 import {arrayExtend} from "./../utils/utils_main.ts"
 
 /**
-	This function runs through each constraint abstract syntax tree
+	This function runs through each constraint in abstract syntax tree
 	in the tape and elliminates redundant nodes. A node is redundant if:
 		- it has only one child that spans exactly the same token range
 		OR

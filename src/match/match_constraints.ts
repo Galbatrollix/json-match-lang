@@ -2,6 +2,19 @@ import * as compiler from "./../compile/compiler_a_index.ts"
 import * as json from "./../json/json_a_index.ts"
 
 //todo docstrings in this file
+
+//todo
+/*
+	There are several issues with this function and its children.
+	MUST be addressed once some unit tests are in place. 
+	- Depths precheck must be finished
+	- Resolved array may be eiher converted to a normal list or a dense bitset
+	- Trivial value properties shall be nuked and rewritten as a bunch of json value type
+		enum flags. It has no business existing as it is now.
+	- Strings in syntax tree and strings in compiler should agree on whether quotes shall
+		be included.
+	- There is a possibly redundant check in sibling index resolution function.
+*/
 export function nodePassesConstraints(
 	expr: compiler.CompiledExpression,
 	exprIdx: number,
@@ -84,9 +97,9 @@ function parentResolveValue(
 ): boolean {
 	switch (parentKind){
 	case compiler.CompiledConstraintDataKind.AND:
-	case compiler.CompiledConstraintDataKind.NOT:
 		return !childPasses;
 	case compiler.CompiledConstraintDataKind.OR:
+	case compiler.CompiledConstraintDataKind.NOT:
 		return childPasses;
 	default:
 		throw new Error("Fatal interal error while matching." +

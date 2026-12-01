@@ -30,8 +30,8 @@ export function compileExpression(
 		return emptyCompiledExpression();
 	}
 	const childDepths = calculateExpressionChildDepths(parseTape.combinators);
-	console.log(minDepths);
-	console.log(childDepths);
+	// console.log(minDepths);
+	// console.log(childDepths);
 
 	const hoistedConstraints = preprocessHoistConstraints(
 		parseTape.constraints, hoistGroups,
@@ -39,13 +39,13 @@ export function compileExpression(
 
 	const compiledConstraints = compileConstraints(hoistedConstraints, tokenTape);
 
-	const tree = parser.ExpressionParseTapeUtils.Display.asTree(
-		{pairCount: parseTape.pairCount,
-		constraints: hoistedConstraints,
-		combinators: parseTape.combinators}, tokenTape,
-	);
-	console.log(tree);
-	console.log(compiledConstraints);
+	// const tree = parser.ExpressionParseTapeUtils.Display.asTree(
+	// 	{pairCount: parseTape.pairCount,
+	// 	constraints: hoistedConstraints,
+	// 	combinators: parseTape.combinators}, tokenTape,
+	// );
+	// console.log(tree);
+	// console.log(compiledConstraints);
 
 	return assembleCompiledExpression(
 		parseTape.combinators,

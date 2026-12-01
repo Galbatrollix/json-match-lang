@@ -27,7 +27,6 @@ export function findMatchingJsonNodes(
 	};
 	
 	while (stackTop != -1){
-		//console.log(searchStack, stackTop);
 		const {nodeIter, nextCombinatorIdx} = searchStack[stackTop];
 		const {value: nodeIdx, done: finished} = nodeIter.next();
 		// dropping the iterator from the stack if it got exhausted
@@ -35,8 +34,7 @@ export function findMatchingJsonNodes(
 			stackTop -= 1;
 			continue;
 		}
-		//console.log("Node " + nodeIdx + " is being tested");
-		
+
 		// skipping any processing on already visited (node, combinator) pairs
 		const visited: boolean = visitedCombinations.readSet(nodeIdx, nextCombinatorIdx - 1);
 		if (visited){
@@ -59,11 +57,11 @@ export function findMatchingJsonNodes(
 			continue;
 		}
 
+		// node matched and didn't reach the end of expression, push its iterator on stack
 		searchStack[++stackTop] = {
 			nodeIter: iteratorMakers[expr.combinators[nextCombinatorIdx]](json, nodeIdx),
 			nextCombinatorIdx: nextCombinatorIdx + 1,
 		};
 	}
-
 	return matchesFound;
 }

@@ -1,5 +1,7 @@
 import * as lexUnitTests from "./lex/unit_lex_all.test.ts"
 import * as parseUnitTests from "./parse/unit_parse_all.test.ts"
+import * as matchUnitTests from "./match/unit_match_all.test.ts"
+
 type unitTestFunc = () => boolean;
 
 // explicit type here is handy to trap for situations 
@@ -7,13 +9,15 @@ type unitTestFunc = () => boolean;
 // with wrong signature
 const lexTests: Array<unitTestFunc> = Object.values(lexUnitTests);
 const parseTests: Array<unitTestFunc> = Object.values(parseUnitTests);
+const matchTests: Array<unitTestFunc> = Object.values(matchUnitTests);
 /**
 	Serially executes all unit tests, returns number of unit tests that failed
 */
 export function runAllUnitTests(): number {
 	const lexFailed: number = runUnitTestsFor(lexTests, "lexer");
 	const parseFailed: number = runUnitTestsFor(parseTests, "parser");
-	return lexFailed + parseFailed;
+	const matchFailed: number = runUnitTestsFor(matchTests, "match");
+	return lexFailed + parseFailed + matchFailed;
 }
 
 

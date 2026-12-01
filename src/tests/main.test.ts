@@ -9,8 +9,6 @@ import {json} from "./../main.ts"
 import {match} from "./../main.ts"
 
 
-runAllUnitTests();
-
 
 const expr0 = `> THIS >> "is" > "a" > Pretty | Long > "expression" > string <<<> Long > is > a > good #-3.1415E0#-3.1415E0#-3.1415E0#-3.1415E0#-3.1415E0#-3.1415E0#-3.1415E0#-3.1415E0#-3.1415E0#-3.1415E0#-3.1415E0#-3.1415E0#-3.1415E0#-3.1415E0 > way > to > say > that & AND By The Way there is some numbers for ya ey #-3.1415E0 1234124 #0.000000000000000000000000000001E00000000000000000000000000000000000000000001`;
 const expr1 = `>>> "dupa" | !"kupa" & lupa & !!(10 | 12) | #1235 ++<>`;
@@ -44,7 +42,7 @@ const expr23 = `A + B - A+ B- A - Z + A + B -A +B >C< B > D> E< D < B -A+ B- A`
 const expr24 = `> A > B < A < ERROR`
 
 // for testing end to end matching
-const expr25 = `type => {10} <=`
+const expr25 = `#number & !#1`
 const expr = expr25;
 const startTime = performance.now()
 
@@ -163,7 +161,7 @@ const testjson7 = {
         "some number": 21.37
     }
 }
-const forgeResult = json.forgeJsonSyntaxTree(testjson7);
+const forgeResult = json.forgeJsonSyntaxTree(testjson2);
 const [syntaxTree, intermediateRepr] = forgeResult;
 
 
@@ -172,4 +170,7 @@ const nodesFound = match.findMatchingJsonNodes(compilerOutput, syntaxTree);
 for (const node of nodesFound){
 	console.log(intermediateRepr[node]. key,intermediateRepr[node].node);
 }
+
+
+runAllUnitTests();
 //runAllFuzzTests();
