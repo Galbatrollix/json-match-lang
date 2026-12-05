@@ -60,9 +60,11 @@ const containerValuePassingConstraints = [
 
 const wildcardConstraints = ["*", "#{} | #[] | #*"];
 
+const neverConstraints = ["!*", "#{} & #[]", "#boolean & #string | #boolean & #number"];
+
 const singleValuePassingConstraints: Record<
 	json.JsonValueKind, Array<string>
-> = Object.assign([], {
+> = {
 	[json.JsonValueKind.STRING]: [
 		`#string`, `#"some string"`, `#* & !#number & !#boolean & !#null`,
 	],
@@ -84,7 +86,7 @@ const singleValuePassingConstraints: Record<
 	[json.JsonValueKind.OBJECT]:[
 		`#{}`, `!#* & !#[]`,
 	],
-});
+};
 
 
 /**
@@ -104,6 +106,26 @@ export function matchTestWildcardConstraints(): boolean {
 	return true;
 }
 
+/**
+	Verifies whether constraints that should never match - never in fact match.
+*/
+export function matchTestNeverConstraints(): boolean {
+	for (const v of Object.values(singleJsonValues)){
+		const tree = json.forgeJsonSyntaxTree(v)[0];
+		for (const c of neverConstraints){
+			const expr = unsafeCompiledExpressionFromString(c);
+			const result = match.findMatchingJsonNodes(expr, tree);
+
+			if (!matchResultEmpty(result)) return false;	
+		}
+	}
+
+	return true;
+}
+/*
+	Verifies whether all primitives are matched by primitive-matching constraints,
+	and that they are not matched by container-matching constraints
+*/
 export function matchTestPrimitiveValues(): boolean {
 	for (const kind of jsonPrimitiveKinds){
 		const tree = json.forgeJsonSyntaxTree(singleJsonValues[kind])[0];
@@ -113,17 +135,18 @@ export function matchTestPrimitiveValues(): boolean {
 			const expr = unsafeCompiledExpressionFromString(c);
 			const result = match.findMatchingJsonNodes(expr, tree);
 			
-			if (!matchResultJustRoot(result)) {
-				console.log(tree);
+			if (!matchResultJustRoot(result)) return false;
+				//todo put these into its own debug function.
+				
+				// console.log(tree);
 
-				console.log(singleJsonValues[kind]);
-				console.log("HIT", result, c, kind);
-				console.log(expr.constraints);
-				for (const c of expr.constraints[0]){
-					console.log(c.data);
-				}
-				return false;
-			}
+				// console.log(singleJsonValues[kind]);
+				// console.log("HIT", result, c, kind);
+				// console.log(expr.constraints);
+				// for (const c of expr.constraints[0]){
+				// 	console.log(c.data);
+				// }
+
 		}
 		// container constraints should not match primitives
 		for (const c of containerValuePassingConstraints){
@@ -138,7 +161,36 @@ export function matchTestPrimitiveValues(): boolean {
 	return true;
 }
 
-export function matchTestContainerValues(): boolean {
 
+/*
+	Verifies whether all primitives are matched by container-matching constraints,
+	and that they are not matched by primitive-matching constraints
+*/
+export function matchTestContainerValues(): boolean {
+	for (const kind of jsonContainerKinds){
+		const tree = json.forgeJsonSyntaxTree(singleJsonValues[kind])[0];
+
+		// primitive constraints should not match containers
+		for (const c of primitiveValuePassingConstraints){
+			const expr = unsafeCompiledExpressionFromString(c);
+			const result = match.findMatchingJsonNodes(expr, tree);
+
+			if (!matchResultEmpty(result)) return false;
+		}
+		// container constraints should match containers
+		for (const c of containerValuePassingConstraints){
+			const expr = unsafeCompiledExpressionFromString(c);
+			const result = match.findMatchingJsonNodes(expr, tree);
+			
+			if (!matchResultJustRoot(result)) return false;
+		}
+		
+	}
+	
 	return true;
+}
+
+
+export function matchTestSpecificValues(): boolean {
+	return false;
 }
